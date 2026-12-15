@@ -102,27 +102,50 @@ describe('Thermal lifecycle and interactions', () => {
     expect(globe.activeLayer()).toBe('surface');
     globe.ngOnDestroy();
   });
-  it('long-press selects once; drag and pinch cancel selection', () => {
+  it('long-press selects once; drag, early release, mouse and pinch cancel selection', () => {
     vi.useFakeTimers();
     const g = globe as any;
-    const pick = vi.spyOn(g, 'handleDoubleClick').mockImplementation(() => {});
+    const pick = vi.spyOn(g, 'selectLocationAt').mockImplementation(() => {});
     const event = { pointerId: 1, pointerType: 'touch', clientX: 20, clientY: 20 };
+
+    // 1. Touch long-press triggers selectLocationAt once at 650 ms with exact coordinates
     g.pointerDown(event);
     vi.advanceTimersByTime(649);
     expect(pick).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(pick).toHaveBeenCalledOnce();
+    expect(pick).toHaveBeenCalledWith(20, 20);
     g.pointerEnd(event);
     pick.mockClear();
+
+    // 2. Early pointerEnd before 650 ms cancels selection
+    g.pointerDown(event);
+    vi.advanceTimersByTime(300);
+    g.pointerEnd(event);
+    vi.advanceTimersByTime(400);
+    expect(pick).not.toHaveBeenCalled();
+
+    // 3. Drag (> 8 px) cancels long-press selection
     g.pointerDown(event);
     g.pointerMove({ ...event, clientX: 30 });
     vi.advanceTimersByTime(700);
     expect(pick).not.toHaveBeenCalled();
     g.pointerEnd(event);
+
+    // 4. Multi-touch pinch (second pointer) cancels long-press selection
     g.pointerDown(event);
     g.pointerDown({ ...event, pointerId: 2 });
     vi.advanceTimersByTime(700);
     expect(pick).not.toHaveBeenCalled();
+    g.pointerEnd({ ...event, pointerId: 2 });
+    g.pointerEnd(event);
+
+    // 5. Mouse pointerDown does not trigger touch long-press
+    g.pointerDown({ ...event, pointerType: 'mouse' });
+    vi.advanceTimersByTime(700);
+    expect(pick).not.toHaveBeenCalled();
+    g.pointerEnd({ ...event, pointerType: 'mouse' });
+
     globe.ngOnDestroy();
     vi.useRealTimers();
   });
