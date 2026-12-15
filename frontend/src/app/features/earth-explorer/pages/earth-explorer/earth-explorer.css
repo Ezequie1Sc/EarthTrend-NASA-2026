@@ -557,8 +557,8 @@ a:focus-visible {
     left: 12px;
     bottom: 12px;
 
-    width: min(270px, calc(100% - 24px));
-    padding: 11px;
+    width: min(260px, calc(100% - 88px));
+    padding: 10px;
   }
 
   .coordinate-hud__points {

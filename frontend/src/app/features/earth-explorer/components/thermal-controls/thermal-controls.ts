@@ -30,8 +30,34 @@ export class ThermalControls {
       ', ',
     ) +
     ')';
+  private readonly fallbackSources: ThermalSource[] = [
+    {
+      id: 'noaa',
+      name: 'NOAA / NCEP–NCAR R1',
+      resolution: '192 × 94 · ~1.9°',
+      start: '1948-01-01',
+      end: '2026-03-17',
+      dates: null,
+      available: true,
+      note: 'Daily mean at 2 m · archive ends 17 March 2026',
+    },
+    {
+      id: 'merra2',
+      name: 'NASA / MERRA-2',
+      resolution: '576 × 361 · 0.5° × 0.625°',
+      start: null,
+      end: null,
+      dates: [],
+      available: false,
+      note: 'Imported daily means; requires local MERRA-2 import.',
+    },
+  ];
+  displaySources(): ThermalSource[] {
+    const loaded = this.sources();
+    return loaded.length > 0 ? loaded : this.fallbackSources;
+  }
   source() {
-    return this.sources().find((s) => s.id === this.provider());
+    return this.displaySources().find((s) => s.id === this.provider());
   }
   value(event: Event) {
     return (event.target as HTMLInputElement).value;

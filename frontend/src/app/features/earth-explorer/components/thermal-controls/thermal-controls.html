@@ -36,7 +36,7 @@
           [value]="provider()"
           (change)="selectProvider($event)"
         >
-          @for (s of sources(); track s.id) {
+          @for (s of displaySources(); track s.id) {
             <option [value]="s.id" [disabled]="!s.available">
               {{ s.name }}{{ s.available ? '' : ' · import required' }}
             </option>
